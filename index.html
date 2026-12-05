@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RH DIGITAL — Recursos Humanos e Gestão de Pessoas</title>
+<meta name="description" content="RH DIGITAL: recrutamento e seleção, consultoria de RH e gestão de pessoas para empresas de todos os portes. Atendimento remoto, simples e profissional.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --navy:#0e2a47; --navy2:#123a61; --navy3:#0a1f36;
+  --gold:#c9a227; --gold2:#e3c766; --gold-soft:#f7efc9;
+  --white:#ffffff; --bg:#f4f6f8; --ink:#1c2b3a; --muted:#5b6b7c;
+  --line:#dfe6ec; --green:#0b7a4b; --red:#b3261e; --amber:#8a6d00;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+h1,h2,h3{line-height:1.2;margin:0 0 10px}
+p{margin:0 0 12px}
+a{color:var(--navy2)}
+section[id]{scroll-margin-top:96px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.gold{color:var(--gold)}
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;max-width:1060px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;flex-shrink:0}
+.logo-mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#a98515);color:var(--navy3);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+.logo b{font-size:19px;letter-spacing:2px;display:block;line-height:1.05}
+.logo span{font-size:11px;color:var(--gold2);letter-spacing:1.5px;text-transform:uppercase}
+nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+nav a{color:#dfe9f5;text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px}
+nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.btn{display:inline-block;background:var(--gold);color:var(--navy3);font-weight:700;border:0;border-radius:10px;padding:12px 20px;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:var(--gold2)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.navy:hover{background:var(--navy2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.badge{display:inline-block;background:var(--gold-soft);color:var(--amber);border:1px solid #e8d98a;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.badge.green{background:#e3f5ec;color:var(--green);border-color:#bfe6d2}
+.badge.grey{background:#eef1f4;color:var(--muted);border-color:var(--line)}
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(160deg,var(--navy3),var(--navy) 55%,var(--navy2));color:#fff;padding:56px 0 48px}
+.hero h1{font-size:34px;max-width:640px}
+.hero h1 .gold{color:var(--gold2)}
+.hero p{color:#cfe0f2;font-size:17px;max-width:620px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.hero .mini{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;color:#b9cee4;font-size:14px}
+.hero .mini b{color:#fff}
+/* ---------- sections / cards ---------- */
+section.block{padding:44px 0}
+section.block h2{font-size:26px;color:var(--navy)}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;margin-bottom:6px}
+.grid{display:grid;gap:14px}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{font-size:17px;color:var(--navy)}
+.card .icon{font-size:26px}
+.price{font-size:34px;font-weight:800;color:var(--navy)}
+.price small{font-size:15px;color:var(--muted);font-weight:600}
+.plan-list{list-style:none;padding:0;margin:14px 0}
+.plan-list li{padding:7px 0 7px 26px;position:relative;border-top:1px solid #f0f3f6}
+.plan-list li:before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:800}
+.plan-destaque{border:2px solid var(--gold);position:relative}
+.plan-destaque .tag{position:absolute;top:-13px;left:18px;background:var(--gold);color:var(--navy3);font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px}
+/* ---------- forms / tables ---------- */
+label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{padding:10px 8px;border-bottom:1px solid #eef1f4;text-align:left;vertical-align:top}
+th{color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.alert{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14px}
+.alert.amber{background:#fdf6d8;border:1px solid #eadf9a;color:#6d5700}
+.alert.green{background:#e3f5ec;border:1px solid #bfe6d2;color:#075c38}
+.alert.red{background:#fdecea;border:1px solid #f3c1bd;color:#7c1d18}
+.alert.navy{background:#e8eff7;border:1px solid #c3d4e6;color:var(--navy)}
+/* ---------- painel ---------- */
+.panel{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.sidebar{background:var(--navy);border-radius:var(--radius);padding:12px;position:sticky;top:96px}
+.sidebar button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#cfe0f2;padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer}
+.sidebar button:hover{background:rgba(255,255,255,.1);color:#fff}
+.sidebar button.active{background:var(--gold);color:var(--navy3);font-weight:700}
+.sidebar .side-title{color:var(--gold2);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 12px 4px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{font-size:24px;color:var(--navy);display:block}
+.kpi span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+footer{background:var(--navy3);color:#b9cee4;padding:36px 0 28px;margin-top:20px}
+footer a{color:var(--gold2)}
+.modal-back{position:fixed;inset:0;background:rgba(10,25,45,.6);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:100}
+.modal-back.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:85vh;overflow:auto;padding:24px}
+.hidden{display:none!important}
+@media (max-width:700px){
+  .hero h1{font-size:27px}
+  .grid.c3,.grid.c2{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .panel{grid-template-columns:1fr}
+  .sidebar{position:static;display:flex;overflow-x:auto;gap:4px}
+  .sidebar button{white-space:nowrap;width:auto}
+  .sidebar .side-title{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  nav a{padding:7px 7px;font-size:13px}
+  .topbar{flex-wrap:wrap}
+  section[id]{scroll-margin-top:150px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="logo" href="#inicio">
+      <span class="logo-mark">RH</span>
+      <span><b>RH DIGITAL</b><span>Recursos Humanos • Gestão de Pessoas</span></span>
+    </a>
+    <nav>
+      <a href="#inicio">Início</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#solucoes">Soluções</a>
+      <a href="#planos">Planos</a>
+      <a href="#cliente">Área do cliente</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= INÍCIO ================= -->
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div class="kicker">RH profissional • 100% digital</div>
+    <h1>RH remoto para a sua empresa crescer com <span class="gold">as pessoas certas</span></h1>
+    <p>A RH DIGITAL cuida do recrutamento, da organização e da gestão de pessoas da sua empresa — sem você precisar montar um departamento de RH.</p>
+    <div class="cta">
+      <a class="btn" href="#contato">Falar no WhatsApp</a>
+      <a class="btn ghost" href="#planos" style="background:transparent;color:#fff;border-color:#fff">Ver planos</a>
+    </div>
+    <div class="mini">
+      <span>✓ Atendimento <b>remoto</b></span>
+      <span>✓ Para empresas de <b>todos os portes</b></span>
+      <span>✓ Sem mensalidade obrigatória para <b>consultoria avulsa</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOBRE ================= -->
+<section class="block" id="sobre">
+  <div class="wrap">
+    <div class="kicker">Sobre</div>
+    <h2>Quem é a RH DIGITAL</h2>
+    <p>A RH DIGITAL é a plataforma de Recursos Humanos e consultoria online da Mah Rocha. A proposta é simples: levar um RH profissional, acessível e moderno para empresas que não têm — ou não querem manter — um departamento interno de RH.</p>
+    <p>Todo o atendimento é remoto: a empresa contrata, acompanha e recebe os resultados pela plataforma e pelo WhatsApp, de qualquer lugar do Brasil.</p>
+    <div class="grid c3" style="margin-top:18px">
+      <div class="card"><div class="icon">🎯</div><h3>Missão</h3><p class="muted">Ajudar empresas a contratar melhor, organizar pessoas e processos, e crescer com equipes mais engajadas.</p></div>
+      <div class="card"><div class="icon">🤝</div><h3>Como funciona</h3><p class="muted">A empresa cria a conta, escolhe um plano ou solicita um serviço avulso, e acompanha tudo no painel — vagas, candidatos, solicitações e documentos.</p></div>
+      <div class="card"><div class="icon">🔒</div><h3>Privacidade</h3><p class="muted">Os dados de cada empresa são separados: uma empresa nunca vê os dados de outra. O tratamento segue a LGPD.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVIÇOS ================= -->
+<section class="block" id="servicos" style="background:#fff">
+  <div class="wrap">
+    <div class="kicker">Serviços</div>
+    <h2>O que a RH DIGITAL faz pela sua empresa</h2>
+    <p class="muted">Serviços avulsos ou por assinatura. Solicite pelo WhatsApp ou pela Área do cliente.</p>
+    <div class="grid c3" style="margin-top:16px">
+      <div class="card"><div class="icon">🧲</div><h3>Recrutamento e seleção</h3><p class="muted">Divulgação da vaga, triagem de currículos, entrevistas e acompanhamento até a contratação.</p></div>
+      <div class="card"><div class="icon">💼</div><h3>Consultoria de RH</h3><p class="muted">Diagnóstico e orientação para organizar o RH da empresa, do zero ou melhorando o que já existe.</p></div>
+      <div class="card"><div class="icon">🗂️</div><h3>Organização de processos internos</h3><p class="muted">Rotinas, fluxos e documentos de RH organizados, com responsáveis e prazos definidos.</p></div>
+      <div class="card"><div class="icon">📋</div><h3>Descrição de cargos</h3><p class="muted">Descrição clara de cada cargo: atribuições, requisitos, competências e faixa salarial.</p></div>
+      <div class="card"><div class="icon">📈</div><h3>Avaliação de desempenho</h3><p class="muted">Avaliações periódicas com critérios objetivos e devolutiva para o funcionário.</p></div>
+      <div class="card"><div class="icon">🌡️</div><h3>Pesquisa de clima organizacional</h3><p class="muted">Pesquisa com a equipe para medir satisfação e identificar o que precisa melhorar.</p></div>
+      <div class="card"><div class="icon">🎓</div><h3>Treinamento e desenvolvimento</h3><p class="muted">Treinamentos e trilhas de desenvolvimento para a equipe, presenciais ou online.</p></div>
+      <div class="card"><div class="icon">📁</div><h3>Organização documental</h3><p class="muted">Documentos de admissão, contratos e arquivos de funcionários organizados e com controle de validade.</p></div>
+      <div class="card"><div class="icon">🛎️</div><h3>Apoio administrativo em RH</h3><p class="muted">Apoio nas rotinas administrativas de RH: admissões, férias, afastamentos e registros.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOLUÇÕES ================= -->
+<section class="block" id="solucoes">
+  <div class="wrap">
+    <div class="kicker">Soluções para empresas</div>
+    <h2>Para cada tamanho de empresa, uma solução</h2>
+    <div class="grid c3" style="margin-top:16px">
+      <div class="card"><h3>🏪 Pequenas empresas</h3><p class="muted">Você contrata pouco, mas precisa contratar certo. Recrutamento avulso, descrição de cargos e organização documental — sem mensalidade fixa.</p></div>
+      <div class="card"><h3>📈 Empresas em crescimento</h3><p class="muted">A equipe está crescendo e o RH precisa acompanhar: admissões organizadas, controle de férias, avaliação de desempenho e treinamentos.</p></div>
+      <div class="card"><h3>🏢 Empresas com RH interno</h3><p class="muted">Apoio especializado para o seu RH: recrutamento de vagas difíceis, pesquisa de clima, indicadores e consultoria pontual.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLANOS ================= -->
+<section class="block" id="planos" style="background:#fff">
+  <div class="wrap">
+    <div class="kicker">Planos e preços</div>
+    <h2>Assinatura mensal para a sua empresa</h2>
+    <p class="muted">Sem cobrança automática nesta fase: ao escolher um plano, você cria a conta e a assinatura é ativada após contato e confirmação. Serviços de consultoria e recrutamento podem ser contratados separadamente.</p>
+    <div class="grid c3" style="margin-top:22px">
+      <div class="card">
+        <h3>Básico</h3>
+        <div class="price">R$ 49,90<small>/mês</small></div>
+        <ul class="plan-list">
+          <li>Cadastro de funcionários</li>
+          <li>Organização de documentos</li>
+          <li>Cadastro de vagas</li>
+          <li>Painel empresarial</li>
+        </ul>
+        <button class="btn ghost" style="width:100%" onclick="escolherPlano('basico','Básico')">Quero o Básico</button>
+      </div>
+      <div class="card plan-destaque">
+        <span class="tag">MAIS ESCOLHIDO</span>
+        <h3>Pro</h3>
+        <div class="price">R$ 99,90<small>/mês</small></div>
+        <ul class="plan-list">
+          <li>Tudo do Básico</li>
+          <li>Gestão de férias</li>
+          <li>Relatórios</li>
+          <li>Recrutamento e seleção</li>
+          <li>Acompanhamento de candidatos</li>
+        </ul>
+        <button class="btn" style="width:100%" onclick="escolherPlano('pro','Pro')">Quero o Pro</button>
+      </div>
+      <div class="card">
+        <h3>Premium</h3>
+        <div class="price">R$ 199,90<small>/mês</small></div>
+        <ul class="plan-list">
+          <li>Tudo do Pro</li>
+          <li>Gestão avançada de equipes</li>
+          <li>Indicadores de RH</li>
+          <li>Treinamentos</li>
+          <li>Recursos para múltiplos departamentos</li>
+          <li>Atendimento prioritário</li>
+        </ul>
+        <button class="btn ghost" style="width:100%" onclick="escolherPlano('premium','Premium')">Quero o Premium</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:16px">Os preços são configuráveis e podem ser ajustados pela administradora. A cobrança real (Pix e cartão) será ativada em fase posterior, somente com autorização.</p>
+  </div>
+</section>
+
+<!-- ================= ÁREA DO CLIENTE ================= -->
+<section class="block" id="cliente">
+  <div class="wrap">
+    <div class="kicker">Área do cliente</div>
+    <h2>Sua conta</h2>
+    <p class="muted">Entre com e-mail e senha para acompanhar suas vagas, solicitações e assinatura. Se ainda não tem conta, crie uma gratuitamente.</p>
+    <div id="authBox" class="card" style="max-width:520px">
+      <div class="tabs" style="margin-bottom:4px">
+        <button id="tabEntrar" class="active" onclick="mostrarAuth('entrar')">Entrar</button>
+        <button id="tabCriar" onclick="mostrarAuth('criar')">Criar conta</button>
+      </div>
+      <div id="authMsg"></div>
+      <form id="formEntrar" onsubmit="return entrar(event)">
+        <label>E-mail</label><input type="email" id="loginEmail" required placeholder="voce@empresa.com">
+        <label>Senha</label><input type="password" id="loginSenha" required minlength="6" placeholder="Sua senha">
+        <button class="btn navy" style="width:100%;margin-top:16px" type="submit">Entrar</button>
+      </form>
+      <form id="formCriar" class="hidden" onsubmit="return criarConta(event)">
+        <label>Nome completo</label><input type="text" id="cadNome" required placeholder="Seu nome">
+        <label>E-mail</label><input type="email" id="cadEmail" required placeholder="voce@empresa.com">
+        <label>Senha (mínimo 6 caracteres)</label><input type="password" id="cadSenha" required minlength="6" placeholder="Crie uma senha">
+        <label>Você é</label>
+        <select id="cadTipo">
+          <option value="empresa">Empresa — quero contratar serviços / gerenciar minha equipe</option>
+          <option value="candidato">Candidato — quero me candidatar a vagas</option>
+        </select>
+        <div id="planoEscolhidoBox" class="alert navy hidden"></div>
+        <button class="btn" style="width:100%;margin-top:16px" type="submit">Criar minha conta</button>
+        <p class="small muted" style="margin-top:10px">Ao criar a conta, você concorda com a Política de Privacidade e os Termos de Uso da RH DIGITAL. Seus dados são usados apenas para prestar os serviços contratados (LGPD).</p>
+      </form>
+    </div>
+
+    <!-- Painel do usuário logado -->
+    <div id="userPanel" class="hidden">
+      <div class="alert green" id="userWelcome"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn navy small" id="btnAbrirPainel" onclick="abrirPainel()">Abrir meu painel</button>
+        <button class="btn ghost small" onclick="sair()">Sair</button>
+      </div>
+      <div class="card">
+        <h3>Meus dados</h3>
+        <p class="muted" id="userInfo"></p>
+        <p class="small muted">Plano atual: <b id="userPlano">Gratuito (sem assinatura)</b> — a assinatura é ativada pela administradora após a contratação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTATO ================= -->
+<section class="block" id="contato" style="background:#fff">
+  <div class="wrap">
+    <div class="kicker">Contato</div>
+    <h2>Fale com a RH DIGITAL</h2>
+    <p class="muted">O atendimento é pelo WhatsApp. Conte o que a sua empresa precisa e receba uma proposta.</p>
+    <a class="btn" id="btnWhats" href="https://wa.me/5577998983372?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20a%20RH%20DIGITAL." target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+    <p class="small muted" style="margin-top:12px">Atendimento remoto para todo o Brasil. Horário comercial, segunda a sexta.</p>
+  </div>
+</section>
+
+<!-- ================= PAINEL ================= -->
+<section class="block hidden" id="painel">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><div class="kicker">Painel</div><h2 id="painelTitulo">Painel administrativo</h2></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost small" onclick="voltarSite()">← Voltar ao site</button>
+        <button class="btn navy small" onclick="sair()">Sair</button>
+      </div>
+    </div>
+    <div id="dbBanner"></div>
+    <div class="panel" style="margin-top:14px">
+      <div class="sidebar" id="sidebar"></div>
+      <div id="panelContent"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:#fff">RH DIGITAL</b> — Recursos Humanos e Gestão de Pessoas</p>
+    <p class="small">Recrutamento e seleção • Consultoria de RH • Gestão de pessoas • Atendimento remoto para todo o Brasil.</p>
+    <p class="small"><a href="#" onclick="abrirModal('modalPrivacidade');return false">Política de Privacidade</a> • <a href="#" onclick="abrirModal('modalTermos');return false">Termos de Uso</a> • <a href="#contato">Contato pelo WhatsApp</a></p>
+    <p class="small muted">© 2026 RH DIGITAL. Os dados de cada empresa são tratados separadamente, conforme a LGPD (Lei 13.709/2018).</p>
+  </div>
+</footer>
+
+<div class="modal-back" id="modalPrivacidade"><div class="modal">
+  <h3>Política de Privacidade — RH DIGITAL</h3>
+  <p>Coletamos apenas os dados necessários para prestar os serviços de RH contratados: nome, e-mail, telefone e dados da empresa, além dos dados de funcionários e candidatos cadastrados pelas empresas clientes.</p>
+  <p>Os dados de cada empresa são separados e nunca compartilhados com outras empresas. Não vendemos dados pessoais. O titular pode pedir acesso, correção ou exclusão dos seus dados pelo WhatsApp.</p>
+  <p>Documentos sensíveis só devem ser enviados quando forem necessários ao serviço contratado, e são mantidos apenas pelo tempo necessário.</p>
+  <button class="btn navy" onclick="fecharModais()">Fechar</button>
+</div></div>
+
+<div class="modal-back" id="modalTermos"><div class="modal">
+  <h3>Termos de Uso — RH DIGITAL</h3>
+  <p>A RH DIGITAL presta serviços de Recursos Humanos e consultoria online. Os serviços contratados, prazos e valores são confirmados com cada empresa antes da execução.</p>
+  <p>As assinaturas mensais dão acesso às funcionalidades do plano escolhido, conforme descrito na página de Planos. A cobrança real será ativada somente após aviso e autorização.</p>
+  <p>A plataforma não garante a contratação de um candidato específico: o resultado do recrutamento depende das vagas, dos candidatos e das decisões da empresa contratante.</p>
+  <button class="btn navy" onclick="fecharModais()">Fechar</button>
+</div></div>
+
+<script>
+// ================= RH DIGITAL — Fase 1 =================
+// Site institucional + Área do cliente + Painel administrativo.
+// Banco: projeto Supabase "licita-facil-ia" (mesmo do Licita Fácil IA),
+// tabelas novas prefixadas rh_. A chave anon do Supabase é pública
+// por projeto do Supabase (vai no frontend). Nenhuma chave secreta aqui.
+// Enquanto as tabelas rh_ não forem criadas (ver supabase/schema.sql),
+// o painel funciona em MODO LOCAL (dados só neste navegador) e avisa.
+var SUPABASE_URL = "https://ldgmirpnmsnezuepnibw.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkZ21pcnBubXNuZXp1ZXBuaWJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjcyMDMsImV4cCI6MjExMjA0MzIwM30.8WJeYc0qMYQZ0qKQ6z8JINqEPiAqZa8jYWZSDkssIwM";
+var WHATS_NUM = "5577998983372";
+
+var sessao = null;      // sessão Supabase Auth {access_token, refresh_token, user}
+var perfil = null;      // {user_id, email, nome, papel, empresa_id}
+var dbMode = 'supabase';// 'supabase' | 'local'
+var planoEscolhido = null;
+
+// ---------- utilidades ----------
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function brl(v){ v = Number(v)||0; return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function dataBR(d){ if(!d) return '—'; var p=String(d).slice(0,10).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : d; }
+function hojeISO(){ return new Date().toISOString().slice(0,10); }
+function msg(el, html, tipo){ var n=$(el); if(!n) return; n.innerHTML = html ? '<div class="alert '+(tipo||'navy')+'">'+html+'</div>' : ''; }
+function abrirModal(id){ $(id).classList.add('open'); }
+function fecharModais(){ document.querySelectorAll('.modal-back').forEach(function(m){ m.classList.remove('open'); }); }
+document.querySelectorAll('.modal-back').forEach(function(m){ m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('open'); }); });
+
+// ---------- sessão Supabase Auth ----------
+function sbHeaders(extra){
+  var h = { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+  if (sessao && sessao.access_token) h["Authorization"] = "Bearer " + sessao.access_token;
+  if (extra) Object.assign(h, extra);
+  return h;
+}
+function salvarSessao(s){ sessao = s; try{ localStorage.setItem("rh_supabase_sessao", JSON.stringify(s)); }catch(e){} }
+function carregarSessao(){ try{ sessao = JSON.parse(localStorage.getItem("rh_supabase_sessao") || "null"); }catch(e){ sessao = null; } }
+function limparSessao(){ sessao = null; perfil = null; try{ localStorage.removeItem("rh_supabase_sessao"); }catch(e){} }
+
+async function refreshToken(){
+  if (!sessao || !sessao.refresh_token) return false;
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method:"POST", headers: sbHeaders(),
+      body: JSON.stringify({ refresh_token: sessao.refresh_token })
+    });
+    var j = await r.json();
+    if (r.ok && j.access_token){ salvarSessao(j); return true; }
+  }catch(e){}
+  return false;
+}
+async function obterUsuario(){
+  if (!sessao) return null;
+  var r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: sbHeaders() });
+  if (r.status === 401){ if (await refreshToken()){ r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: sbHeaders() }); } }
+  if (!r.ok) return null;
+  return await r.json();
+}
+
+// ---------- camada de dados (Supabase REST + fallback local) ----------
+function localLer(tabela){
+  try{ return JSON.parse(localStorage.getItem("rh_local_"+tabela) || "[]"); }catch(e){ return []; }
+}
+function localSalvar(tabela, linhas){ try{ localStorage.setItem("rh_local_"+tabela, JSON.stringify(linhas)); }catch(e){} }
+function ativarModoLocal(motivo){
+  if (dbMode === 'local') return;
+  dbMode = 'local';
+  var b = $("dbBanner");
+  if (b) b.innerHTML = '<div class="alert amber"><b>Modo local ativo.</b> As tabelas do banco Supabase ainda não foram criadas ('+esc(motivo||'')+'). Os dados abaixo ficam salvos apenas neste navegador. Para ativar o banco compartilhado, execute o arquivo <b>supabase/schema.sql</b> no SQL Editor do Supabase (projeto licita-facil-ia) e recarregue a página.</div>';
+}
+async function sbQuery(tabela, query){
+  var url = SUPABASE_URL + "/rest/v1/" + tabela + "?select=*" + (query||"") + "&order=criado_em.desc";
+  var r = await fetch(url, { headers: sbHeaders() });
+  var txt = await r.text();
+  var j = null; try{ j = JSON.parse(txt); }catch(e){}
+  if (!r.ok){
+    var cod = (j && (j.code||"")) + " " + txt;
+    if (/42P01|PGRST205|Could not find the table/i.test(cod)){ ativarModoLocal("tabela "+tabela+" não encontrada"); return { erro:"tabela" }; }
+    if (r.status === 401){ if (await refreshToken()) return sbQuery(tabela, query); }
+    return { erro: (j && j.message) || ("HTTP "+r.status) };
+  }
+  return { linhas: Array.isArray(j) ? j : [] };
+}
+async function dbList(tabela, filtros){
+  if (dbMode === 'local'){
+    var rows = localLer(tabela);
+    if (filtros) rows = rows.filter(function(x){ for (var k in filtros){ if (String(x[k]||"") !== String(filtros[k])) return false; } return true; });
+    return rows;
+  }
+  var q = "";
+  if (filtros) for (var k in filtros) q += "&" + encodeURIComponent(k) + "=eq." + encodeURIComponent(filtros[k]);
+  var res = await sbQuery(tabela, q);
+  if (res.erro === "tabela") return dbList(tabela, filtros);
+  if (res.erro){ console.warn("dbList", tabela, res.erro); return []; }
+  return res.linhas;
+}
+async function dbInsert(tabela, obj){
+  obj.criado_em = obj.criado_em || new Date().toISOString();
+  if (dbMode === 'local'){
+    obj.id = (crypto.randomUUID ? crypto.randomUUID() : ("id_"+Date.now()+Math.random()));
+    var rows = localLer(tabela); rows.unshift(obj); localSalvar(tabela, rows); return obj;
+  }
+  var r = await fetch(SUPABASE_URL + "/rest/v1/" + tabela, {
+    method:"POST", headers: sbHeaders({ "Prefer": "return=representation" }), body: JSON.stringify(obj)
+  });
+  var j = null; try{ j = await r.json(); }catch(e){}
+  if (!r.ok){
+    if (/42P01|PGRST205|Could not find the table/i.test(JSON.stringify(j))){ ativarModoLocal("tabela "+tabela+" não encontrada"); return dbInsert(tabela, obj); }
+    throw new Error((j && j.message) || ("HTTP "+r.status));
+  }
+  return (Array.isArray(j) && j[0]) ? j[0] : obj;
+}
+async function dbUpdate(tabela, id, patch){
+  if (dbMode === 'local'){
+    var rows = localLer(tabela); var i = rows.findIndex(function(x){ return String(x.id)===String(id); });
+    if (i >= 0){ Object.assign(rows[i], patch); localSalvar(tabela, rows); }
+    return;
+  }
+  var r = await fetch(SUPABASE_URL + "/rest/v1/" + tabela + "?id=eq." + encodeURIComponent(id), {
+    method:"PATCH", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify(patch)
+  });
+  if (!r.ok){ var j=null; try{ j=await r.json(); }catch(e){} throw new Error((j && j.message) || ("HTTP "+r.status)); }
+}
+async function dbDelete(tabela, id){
+  if (dbMode === 'local'){
+    localSalvar(tabela, localLer(tabela).filter(function(x){ return String(x.id)!==String(id); }));
+    return;
+  }
+  var r = await fetch(SUPABASE_URL + "/rest/v1/" + tabela + "?id=eq." + encodeURIComponent(id), {
+    method:"DELETE", headers: sbHeaders()
+  });
+  if (!r.ok){ var j=null; try{ j=await r.json(); }catch(e){} throw new Error((j && j.message) || ("HTTP "+r.status)); }
+}
+
+// ---------- perfil / papel ----------
+function perfilLocalLer(){
+  try{ return JSON.parse(localStorage.getItem("rh_local_perfil") || "null"); }catch(e){ return null; }
+}
+function perfilLocalSalvar(p){ try{ localStorage.setItem("rh_local_perfil", JSON.stringify(p)); }catch(e){} }
+
+async function carregarPerfil(usuario){
+  perfil = null;
+  if (dbMode === 'local'){ perfil = perfilLocalLer(); return perfil; }
+  var lista = await dbList("rh_perfis", { user_id: usuario.id });
+  if (lista.length){ perfil = lista[0]; return perfil; }
+  // primeiro acesso: cria perfil cliente
+  try{
+    perfil = await dbInsert("rh_perfis", {
+      user_id: usuario.id,
+      email: usuario.email,
+      nome: (usuario.user_metadata && usuario.user_metadata.nome) || "",
+      papel: "cliente",
+      empresa_id: null
+    });
+  }catch(e){ console.warn("perfil", e); perfil = { user_id: usuario.id, email: usuario.email, nome:"", papel:"cliente", empresa_id:null }; }
+  return perfil;
+}
+function ehAdmin(){ return perfil && (perfil.papel === "admin" || perfil.papel === "admin-local"); }
+
+// ---------- autenticação (formulários) ----------
+function mostrarAuth(qual){
+  $("tabEntrar").classList.toggle("active", qual==="entrar");
+  $("tabCriar").classList.toggle("active", qual==="criar");
+  $("formEntrar").classList.toggle("hidden", qual!=="entrar");
+  $("formCriar").classList.toggle("hidden", qual!=="criar");
+}
+function escolherPlano(plano, nome){
+  planoEscolhido = plano;
+  var box = $("planoEscolhidoBox");
+  box.classList.remove("hidden");
+  box.innerHTML = "Plano escolhido: <b>"+esc(nome)+"</b>. Crie sua conta abaixo — <b>sem cobrança nesta fase</b>. A assinatura será ativada após contato e confirmação.";
+  mostrarAuth("criar");
+  document.getElementById("cliente").scrollIntoView({ behavior:"smooth" });
+}
+async function criarConta(ev){
+  ev.preventDefault();
+  var nome = $("cadNome").value.trim(), email = $("cadEmail").value.trim(), senha = $("cadSenha").value, tipo = $("cadTipo").value;
+  msg("authMsg", "Criando sua conta…", "navy");
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
+      method:"POST", headers: sbHeaders(),
+      body: JSON.stringify({ email: email, password: senha, data: { nome: nome, tipo: tipo } })
+    });
+    var j = await r.json();
+    if (!r.ok) throw new Error(j.msg || j.message || ("HTTP "+r.status));
+    if (j.access_token){ salvarSessao(j); }
+    else if (j.user && j.user.confirmation_sent_at){
+      msg("authMsg", "Conta criada! Enviamos um <b>e-mail de confirmação</b> para <b>"+esc(email)+"</b>. Abra o e-mail e confirme para depois entrar.", "green");
+      return false;
+    }
+    if (planoEscolhido){
+      try{ await dbInsert("rh_solicitacoes", { empresa_id: null, servico: "Assinatura — plano " + planoEscolhido, descricao: "Solicitação de assinatura do plano " + planoEscolhido + " feita no cadastro.", prazo: "", status: "nova", solicitante_email: email }); }catch(e){}
+    }
+    await aposLogin();
+    msg("authMsg", "Conta criada com sucesso! Bem-vinda(o) à RH DIGITAL.", "green");
+  }catch(e){
+    msg("authMsg", "Não foi possível criar a conta: " + esc(e.message || e), "red");
+  }
+  return false;
+}
+async function entrar(ev){
+  ev.preventDefault();
+  var email = $("loginEmail").value.trim(), senha = $("loginSenha").value;
+  msg("authMsg", "Entrando…", "navy");
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method:"POST", headers: sbHeaders(),
+      body: JSON.stringify({ email: email, password: senha })
+    });
+    var j = await r.json();
+    if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ("HTTP "+r.status));
+    salvarSessao(j);
+    await aposLogin();
+  }catch(e){
+    msg("authMsg", "Não foi possível entrar: " + esc(e.message || e), "red");
+  }
+  return false;
+}
+async function aposLogin(){
+  var u = await obterUsuario();
+  if (!u){ msg("authMsg", "Login feito, mas não consegui ler seus dados. Tente novamente.", "red"); return; }
+  await carregarPerfil(u);
+  $("authBox").classList.add("hidden");
+  $("userPanel").classList.remove("hidden");
+  var nome = (perfil && perfil.nome) || (u.user_metadata && u.user_metadata.nome) || u.email;
+  $("userWelcome").innerHTML = "Olá, <b>"+esc(nome)+"</b>! Você está logada(o) como <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>." + (ehAdmin() ? " Você tem acesso ao painel administrativo." : "");
+  $("userInfo").innerHTML = "E-mail: <b>"+esc(u.email)+"</b><br>Perfil: <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>" + (perfil && perfil.empresa_id ? "<br>Empresa vinculada: <b>"+esc(perfil.empresa_id)+"</b>" : "");
+  $("userPlano").textContent = (perfil && perfil.plano) ? perfil.plano : "Gratuito (sem assinatura)";
+  $("btnAbrirPainel").textContent = ehAdmin() ? "Abrir painel administrativo" : "Abrir minha área";
+  msg("authMsg", "");
+}
+function sair(){
+  limparSessao();
+  $("authBox").classList.remove("hidden");
+  $("userPanel").classList.add("hidden");
+  $("painel").classList.add("hidden");
+  document.getElementById("cliente").scrollIntoView({ behavior:"smooth" });
+}
+function voltarSite(){
+  $("painel").classList.add("hidden");
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+</script>
+
+<script>
+// ================= PAINEL (admin + cliente) =================
+var abaAtual = "resumo";
+var SERVICOS = ["Recrutamento e seleção","Consultoria de RH","Organização de processos internos","Descrição de cargos","Avaliação de desempenho","Pesquisa de clima organizacional","Treinamento e desenvolvimento","Organização documental","Apoio administrativo em RH"];
+var PLANOS = { basico:{nome:"Básico",valor:49.9}, pro:{nome:"Pro",valor:99.9}, premium:{nome:"Premium",valor:199.9} };
+
+function abrirPainel(){
+  if (!sessao){ msg("authMsg","Entre com sua conta para abrir o painel.","amber"); mostrarAuth("entrar"); return; }
+  $("painel").classList.remove("hidden");
+  $("painelTitulo").textContent = ehAdmin() ? "Painel administrativo" : "Minha área";
+  montarSidebar();
+  abaAtual = "resumo";
+  renderAba();
+  document.getElementById("painel").scrollIntoView({ behavior:"smooth" });
+}
+function montarSidebar(){
+  var sb = $("sidebar");
+  if (ehAdmin()){
+    sb.innerHTML = '<div class="side-title">Administração</div>' +
+      ["resumo|📊 Resumo","empresas|🏢 Empresas","clientes|👥 Clientes","contratos|📄 Contratos","assinaturas|💳 Assinaturas","financeiro|💰 Financeiro","pagamentos|🧾 Pagamentos","vagas|📌 Vagas","curriculos|📝 Currículos","entrevistas|📅 Entrevistas","atendimentos|🛎️ Atendimentos","solicitacoes|📩 Solicitações","relatorios|📈 Relatórios"]
+      .map(function(x){ var p=x.split("|"); return '<button data-aba="'+p[0]+'" onclick="trocarAba(\''+p[0]+'\')">'+p[1]+'</button>'; }).join("");
+  } else {
+    sb.innerHTML = '<div class="side-title">Minha área</div>' +
+      ["resumo|📊 Resumo","solicitacoes|📩 Minhas solicitações","vagas|📌 Vagas abertas","meusdados|👤 Meus dados"]
+      .map(function(x){ var p=x.split("|"); return '<button data-aba="'+p[0]+'" onclick="trocarAba(\''+p[0]+'\')">'+p[1]+'</button>'; }).join("");
+  }
+}
+function trocarAba(aba){ abaAtual = aba; renderAba(); }
+function marcarAbaAtiva(){
+  document.querySelectorAll("#sidebar button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-aba")===abaAtual); });
+}
+
+// ---------- definições das entidades (admin) ----------
+var ENTIDADES = {
+  empresas: { titulo:"Empresas", tabela:"rh_empresas",
+    campos:[["nome","Nome da empresa","text",1],["cnpj","CNPJ","text",0],["cidade","Cidade","text",0],["uf","UF","text",0],["contato_nome","Nome do contato","text",0],["contato_email","E-mail do contato","email",0],["contato_whatsapp","WhatsApp do contato","text",0],["plano","Plano","select:basico|Básico,pro|Pro,premium|Premium,gratuito|Sem plano",0],["status","Status","select:ativa|Ativa,pausada|Pausada,cancelada|Cancelada",0]],
+    colunas:[["nome","Empresa"],["cidade","Cidade"],["plano","Plano"],["status","Status"]] },
+  clientes: { titulo:"Clientes", tabela:"rh_clientes",
+    campos:[["nome","Nome","text",1],["email","E-mail","email",1],["telefone","Telefone / WhatsApp","text",0],["tipo","Tipo","select:empresa|Empresa,candidato|Candidato",0],["empresa_id","Empresa vinculada (ID)","text",0]],
+    colunas:[["nome","Nome"],["email","E-mail"],["tipo","Tipo"]] },
+  contratos: { titulo:"Contratos", tabela:"rh_contratos",
+    campos:[["titulo","Título do contrato","text",1],["empresa_id","Empresa (ID)","text",0],["valor","Valor (R$)","number",0],["inicio","Início","date",0],["fim","Fim","date",0],["status","Status","select:ativo|Ativo,encerrado|Encerrado,cancelado|Cancelado",0]],
+    colunas:[["titulo","Contrato"],["valor","Valor"],["inicio","Início"],["status","Status"]] },
+  assinaturas: { titulo:"Assinaturas", tabela:"rh_assinaturas",
+    campos:[["empresa_id","Empresa (ID)","text",1],["plano","Plano","select:basico|Básico,pro|Pro,premium|Premium",1],["valor","Valor mensal (R$)","number",1],["status","Status","select:ativa|Ativa,pausada|Pausada,cancelada|Cancelada",0],["inicio","Início","date",0],["proxima_cobranca","Próxima cobrança","date",0]],
+    colunas:[["plano","Plano"],["valor","Valor"],["status","Status"],["proxima_cobranca","Próx. cobrança"]] },
+  pagamentos: { titulo:"Pagamentos", tabela:"rh_pagamentos",
+    campos:[["descricao","Descrição","text",1],["empresa_id","Empresa (ID)","text",0],["valor","Valor (R$)","number",1],["vencimento","Vencimento","date",0],["status","Status","select:pendente|Pendente,pago|Pago,atrasado|Atrasado",0]],
+    colunas:[["descricao","Descrição"],["valor","Valor"],["vencimento","Vencimento"],["status","Status"]] },
+  vagas: { titulo:"Vagas", tabela:"rh_vagas",
+    campos:[["titulo","Título da vaga","text",1],["empresa_id","Empresa (ID)","text",0],["departamento","Departamento","text",0],["local","Local","text",0],["tipo","Tipo","select:CLT|CLT,Estágio|Estágio,Freelancer|Freelancer",0],["salario","Salário (R$)","number",0],["descricao","Descrição","textarea",0],["status","Status","select:aberta|Aberta,fechada|Fechada",0]],
+    colunas:[["titulo","Vaga"],["local","Local"],["tipo","Tipo"],["status","Status"]] },
+  curriculos: { titulo:"Currículos (candidatos)", tabela:"rh_candidatos",
+    campos:[["nome","Nome do candidato","text",1],["email","E-mail","email",1],["telefone","Telefone / WhatsApp","text",0],["vaga_id","Vaga (ID)","text",0],["curriculo_resumo","Resumo do currículo","textarea",0],["etapa","Etapa","select:triagem|Triagem,entrevista|Entrevista,aprovado|Aprovado,reprovado|Reprovado",0]],
+    colunas:[["nome","Candidato"],["email","E-mail"],["etapa","Etapa"]] },
+  entrevistas: { titulo:"Entrevistas", tabela:"rh_entrevistas",
+    campos:[["candidato_id","Candidato (ID)","text",1],["vaga_id","Vaga (ID)","text",0],["data","Data","date",1],["hora","Hora","time",0],["formato","Formato","select:online|Online,presencial|Presencial",0],["status","Status","select:agendada|Agendada,realizada|Realizada,cancelada|Cancelada",0],["observacao","Observação","textarea",0]],
+    colunas:[["data","Data"],["hora","Hora"],["formato","Formato"],["status","Status"]] },
+  atendimentos: { titulo:"Atendimentos", tabela:"rh_atendimentos",
+    campos:[["assunto","Assunto","text",1],["empresa_id","Empresa (ID)","text",0],["descricao","Descrição","textarea",0],["responsavel","Responsável","text",0],["status","Status","select:aberto|Aberto,em_andamento|Em andamento,concluido|Concluído",0]],
+    colunas:[["assunto","Assunto"],["responsavel","Responsável"],["status","Status"]] },
+  solicitacoes: { titulo:"Solicitações", tabela:"rh_solicitacoes",
+    campos:[["servico","Serviço","select:"+SERVICOS.map(function(s){return s+"|"+s;}).join(","),1],["empresa_id","Empresa (ID)","text",0],["descricao","Descrição","textarea",1],["prazo","Prazo desejado","date",0],["status","Status","select:nova|Nova,em_andamento|Em andamento,concluida|Concluída,cancelada|Cancelada",0]],
+    colunas:[["servico","Serviço"],["status","Status"],["prazo","Prazo"]] }
+};
+
+function campoHTML(c, valor){
+  var nome=c[0], rotulo=c[1], tipo=c[2], req=c[3];
+  var v = valor!=null ? esc(valor) : "";
+  var reqA = req ? " required" : "";
+  if (tipo.indexOf("select:")===0){
+    var opts = tipo.slice(7).split(",").map(function(o){ var p=o.split("|"); return '<option value="'+esc(p[0])+'"'+(String(valor)===p[0]?' selected':'')+'>'+esc(p[1]||p[0])+'</option>'; }).join("");
+    return '<label>'+esc(rotulo)+'</label><select name="'+nome+'"'+reqA+'>'+opts+'</select>';
+  }
+  if (tipo==="textarea") return '<label>'+esc(rotulo)+'</label><textarea name="'+nome+'" rows="3"'+reqA+'>'+v+'</textarea>';
+  return '<label>'+esc(rotulo)+'</label><input type="'+tipo+'" name="'+nome+'" value="'+v+'"'+reqA+'>';
+}
+function formEntidade(ent, valores){
+  var h = '<form onsubmit="return salvarEntidade(event,\''+ent+'\')">';
+  var c = ENTIDADES[ent].campos;
+  for (var i=0;i<c.length;i+=2){
+    h += '<div class="form-row"><div>'+campoHTML(c[i], valores?valores[c[i][0]]:null)+'</div><div>'+(c[i+1]?campoHTML(c[i+1], valores?valores[c[i+1][0]]:null):"")+'</div></div>';
+  }
+  if (valores && valores.id) h += '<input type="hidden" name="__id" value="'+esc(valores.id)+'">';
+  h += '<button class="btn" style="margin-top:14px" type="submit">'+(valores?"Salvar alterações":"Cadastrar")+'</button></form>';
+  return h;
+}
+async function salvarEntidade(ev, ent){
+  ev.preventDefault();
+  var fd = new FormData(ev.target);
+  var obj = {};
+  ENTIDADES[ent].campos.forEach(function(c){ var v = fd.get(c[0]); if (v!==null && v!=="") obj[c[0]] = (c[2]==="number" ? Number(v) : v); });
+  var id = fd.get("__id");
+  try{
+    if (id) await dbUpdate(ENTIDADES[ent].tabela, id, obj);
+    else {
+      if (ent==="solicitacoes" && perfil && perfil.empresa_id && !obj.empresa_id) obj.empresa_id = perfil.empresa_id;
+      if (ent==="solicitacoes") obj.solicitante_email = (sessao && sessao.user && sessao.user.email) || (perfil && perfil.email) || "";
+      await dbInsert(ENTIDADES[ent].tabela, obj);
+    }
+    renderAba();
+  }catch(e){ alert("Não foi possível salvar: " + (e.message||e)); }
+  return false;
+}
+async function excluirEntidade(ent, id){
+  if (!confirm("Excluir este registro?")) return;
+  try{ await dbDelete(ENTIDADES[ent].tabela, id); renderAba(); }
+  catch(e){ alert("Não foi possível excluir: " + (e.message||e)); }
+}
+function linhaTabela(ent, row){
+  var cols = ENTIDADES[ent].colunas;
+  var tds = cols.map(function(c){
+    var v = row[c[0]];
+    if (c[0]==="valor") v = brl(v);
+    if (c[0]==="inicio"||c[0]==="vencimento"||c[0]==="proxima_cobranca"||c[0]==="prazo"||c[0]==="data") v = dataBR(v);
+    return "<td>"+esc(v==null||v===""?"—":v)+"</td>";
+  }).join("");
+  var nome = row.nome || row.titulo || row.descricao || row.assunto || row.servico || row.id;
+  return "<tr>"+tds+'<td><button class="btn ghost small" onclick="editarEntidade(\''+ent+'\',\''+esc(row.id)+'\')">Editar</button> <button class="btn danger small" onclick="excluirEntidade(\''+ent+'\',\''+esc(row.id)+'\')">Excluir</button></td></tr>';
+}
+var cacheLista = {};
+async function editarEntidade(ent, id){
+  var rows = cacheLista[ent] || [];
+  var row = rows.find(function(x){ return String(x.id)===String(id); });
+  if (!row) return;
+  $("panelContent").innerHTML = '<h3>Editar — '+esc(ENTIDADES[ent].titulo)+'</h3><div class="card">'+formEntidade(ent, row)+'</div><p><button class="btn ghost small" onclick="renderAba()">← Voltar à lista</button></p>';
+}
+async function renderEntidade(ent){
+  var el = $("panelContent");
+  var def = ENTIDADES[ent];
+  el.innerHTML = '<h3>'+esc(def.titulo)+'</h3><p class="muted">Cadastre e gerencie. Os dados de cada empresa ficam separados.</p><div id="lista_'+ent+'"><div class="empty">Carregando…</div></div>';
+  var filtros = {};
+  if (!ehAdmin() && perfil && perfil.empresa_id) filtros.empresa_id = perfil.empresa_id;
+  var rows = await dbList(def.tabela, Object.keys(filtros).length ? filtros : null);
+  cacheLista[ent] = rows;
+  var cols = def.colunas.map(function(c){ return "<th>"+esc(c[1])+"</th>"; }).join("") + "<th>Ações</th>";
+  var corpo = rows.length
+    ? '<div class="tablewrap"><table><thead><tr>'+cols+'</tr></thead><tbody>'+rows.map(function(r){ return linhaTabela(ent, r); }).join("")+'</tbody></table></div>'
+    : '<div class="empty">Nenhum registro ainda. Use o formulário abaixo para cadastrar o primeiro.</div>';
+  el.innerHTML = '<h3>'+esc(def.titulo)+' <span class="badge grey">'+rows.length+'</span></h3>' + corpo +
+    '<div class="card" style="margin-top:16px"><h3>Novo registro</h3>'+formEntidade(ent, null)+'</div>';
+}
+
+// ---------- abas ----------
+async function renderAba(){
+  marcarAbaAtiva();
+  var el = $("panelContent");
+  if (!sessao){ el.innerHTML = '<div class="alert amber">Entre com sua conta para usar o painel.</div>'; return; }
+  if (abaAtual === "resumo") return renderResumo();
+  if (!ehAdmin()){
+    if (abaAtual === "meusdados") return renderMeusDados();
+    if (abaAtual === "vagas") return renderVagasAbertas();
+    if (abaAtual === "solicitacoes") return renderEntidade("solicitacoes");
+    return renderResumo();
+  }
+  if (abaAtual === "financeiro") return renderFinanceiro();
+  if (abaAtual === "relatorios") return renderRelatorios();
+  if (ENTIDADES[abaAtual]) return renderEntidade(abaAtual);
+  el.innerHTML = '<div class="empty">Aba em construção.</div>';
+}
+async function renderResumo(){
+  var el = $("panelContent");
+  el.innerHTML = '<h3>Resumo</h3><div class="empty">Carregando…</div>';
+  var empresas = await dbList("rh_empresas");
+  var vagas = await dbList("rh_vagas");
+  var candidatos = await dbList("rh_candidatos");
+  var solicitacoes = await dbList("rh_solicitacoes");
+  var assinaturas = await dbList("rh_assinaturas");
+  var pag = await dbList("rh_pagamentos");
+  var abertas = vagas.filter(function(v){ return v.status==="aberta"; }).length;
+  var pagas = pag.filter(function(p){ return p.status==="pago"; }).reduce(function(a,p){ return a+(Number(p.valor)||0); }, 0);
+  var pendentes = pag.filter(function(p){ return p.status!=="pago"; }).reduce(function(a,p){ return a+(Number(p.valor)||0); }, 0);
+  var novas = solicitacoes.filter(function(s){ return s.status==="nova"; }).length;
+  el.innerHTML = '<h3>Resumo</h3>' +
+    '<div class="kpis">' +
+    '<div class="kpi"><b>'+empresas.length+'</b><span>Empresas cadastradas</span></div>' +
+    '<div class="kpi"><b>'+abertas+'</b><span>Vagas abertas</span></div>' +
+    '<div class="kpi"><b>'+candidatos.length+'</b><span>Candidatos no banco</span></div>' +
+    '<div class="kpi"><b>'+assinaturas.filter(function(a){return a.status==="ativa";}).length+'</b><span>Assinaturas ativas</span></div>' +
+    '</div>' +
+    '<div class="kpis">' +
+    '<div class="kpi"><b>'+brl(pagas)+'</b><span>Recebido (pagamentos)</span></div>' +
+    '<div class="kpi"><b>'+brl(pendentes)+'</b><span>A receber (pendente)</span></div>' +
+    '<div class="kpi"><b>'+novas+'</b><span>Solicitações novas</span></div>' +
+    '<div class="kpi"><b>'+(dbMode==="local"?"Local":"Supabase")+'</b><span>Banco de dados</span></div>' +
+    '</div>' +
+    (ehAdmin() ? '<div class="alert navy">Você está no <b>painel administrativo</b>. Use o menu ao lado para gerenciar empresas, vagas, currículos, contratos, assinaturas e atendimentos.</div>'
+               : '<div class="alert navy">Esta é a <b>sua área</b>. Aqui você acompanha suas solicitações e vagas abertas, e atualiza seus dados.</div>') +
+    (dbMode==="local" ? '<div class="alert amber"><b>Modo local:</b> o banco Supabase ainda não foi configurado. Execute <b>supabase/schema.sql</b> no SQL Editor do Supabase para ativar o banco compartilhado.</div>' : "");
+}
+async function renderFinanceiro(){
+  var el = $("panelContent");
+  var pag = await dbList("rh_pagamentos");
+  var ass = await dbList("rh_assinaturas");
+  var recebido = pag.filter(function(p){ return p.status==="pago"; }).reduce(function(a,p){ return a+(Number(p.valor)||0); }, 0);
+  var aReceber = pag.filter(function(p){ return p.status!=="pago"; }).reduce(function(a,p){ return a+(Number(p.valor)||0); }, 0);
+  var mrr = ass.filter(function(a){ return a.status==="ativa"; }).reduce(function(a,x){ return a+(Number(x.valor)||0); }, 0);
+  el.innerHTML = '<h3>Financeiro</h3>' +
+    '<div class="kpis"><div class="kpi"><b>'+brl(recebido)+'</b><span>Recebido</span></div>' +
+    '<div class="kpi"><b>'+brl(aReceber)+'</b><span>A receber</span></div>' +
+    '<div class="kpi"><b>'+brl(mrr)+'</b><span>Receita mensal de assinaturas ativas</span></div></div>' +
+    '<p class="muted">Os pagamentos são gerenciados na aba <b>Pagamentos</b>. A cobrança real (Pix e cartão) será ativada em fase posterior, somente com autorização.</p>' +
+    (pag.length ? '<div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>' +
+      pag.map(function(p){ return "<tr><td>"+esc(p.descricao||"—")+"</td><td>"+brl(p.valor)+"</td><td>"+dataBR(p.vencimento)+"</td><td>"+esc(p.status||"—")+"</td></tr>"; }).join("") +
+      '</tbody></table></div>' : '<div class="empty">Nenhum pagamento registrado ainda.</div>');
+}
+async function renderRelatorios(){
+  var el = $("panelContent");
+  var empresas = await dbList("rh_empresas");
+  var vagas = await dbList("rh_vagas");
+  var candidatos = await dbList("rh_candidatos");
+  var ass = await dbList("rh_assinaturas");
+  var porPlano = {};
+  ass.forEach(function(a){ porPlano[a.plano||"—"] = (porPlano[a.plano||"—"]||0)+1; });
+  var porEtapa = {};
+  candidatos.forEach(function(c){ porEtapa[c.etapa||"—"] = (porEtapa[c.etapa||"—"]||0)+1; });
+  function linhas(obj){ return Object.keys(obj).map(function(k){ return "<tr><td>"+esc(k)+"</td><td>"+obj[k]+"</td></tr>"; }).join("") || '<tr><td colspan="2">Sem dados ainda.</td></tr>'; }
+  el.innerHTML = '<h3>Relatórios gerais</h3><p class="muted">Números calculados a partir dos registros reais cadastrados no painel.</p>' +
+    '<div class="grid c2">' +
+    '<div class="card"><h3>Assinaturas por plano</h3><div class="tablewrap"><table><thead><tr><th>Plano</th><th>Qtd.</th></tr></thead><tbody>'+linhas(porPlano)+'</tbody></table></div></div>' +
+    '<div class="card"><h3>Candidatos por etapa</h3><div class="tablewrap"><table><thead><tr><th>Etapa</th><th>Qtd.</th></tr></thead><tbody>'+linhas(porEtapa)+'</tbody></table></div></div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:14px"><h3>Totais</h3><p>Empresas: <b>'+empresas.length+'</b> • Vagas: <b>'+vagas.length+'</b> ('+vagas.filter(function(v){return v.status==="aberta";}).length+' abertas) • Candidatos: <b>'+candidatos.length+'</b> • Assinaturas: <b>'+ass.length+'</b></p></div>';
+}
+async function renderVagasAbertas(){
+  var el = $("panelContent");
+  var vagas = await dbList("rh_vagas");
+  var abertas = vagas.filter(function(v){ return v.status==="aberta"; });
+  el.innerHTML = '<h3>Vagas abertas</h3>' +
+    (abertas.length ? abertas.map(function(v){
+      return '<div class="card" style="margin-bottom:12px"><h3>'+esc(v.titulo||"Vaga")+'</h3>' +
+        '<p class="muted">'+esc(v.local||"")+(v.tipo?" • "+esc(v.tipo):"")+(v.salario?" • "+brl(v.salario):"")+'</p>' +
+        '<p>'+esc(v.descricao||"")+'</p>' +
+        '<a class="btn small" href="https://wa.me/'+WHATS_NUM+'?text='+encodeURIComponent("Olá! Quero me candidatar à vaga: "+(v.titulo||""))+'" target="_blank" rel="noopener">Quero me candidatar</a></div>';
+    }).join("") : '<div class="empty">Nenhuma vaga aberta no momento. Volte em breve.</div>');
+}
+async function renderMeusDados(){
+  var el = $("panelContent");
+  var u = sessao && sessao.user;
+  el.innerHTML = '<h3>Meus dados</h3><div class="card">' +
+    '<p>Nome: <b>'+esc((perfil&&perfil.nome)||(u&&u.user_metadata&&u.user_metadata.nome)||"—")+'</b></p>' +
+    '<p>E-mail: <b>'+esc((u&&u.email)||(perfil&&perfil.email)||"—")+'</b></p>' +
+    '<p>Perfil: <b>'+esc(perfil?perfil.papel:"cliente")+'</b></p>' +
+    '<p>Plano: <b>'+esc((perfil&&perfil.plano)||"Gratuito (sem assinatura)")+'</b></p>' +
+    '<p class="small muted">Para alterar seus dados, fale com a administradora pelo WhatsApp.</p>' +
+    (dbMode==="local" && !ehAdmin() ? '<div class="alert amber"><b>Modo demonstração:</b> o banco Supabase ainda não foi configurado. Se você é a administradora, use o botão abaixo para entrar no painel administrativo local e testar as funções.<br><br><button class="btn small" onclick="virarAdminLocal()">Entrar como administradora (modo local)</button></div>' : "") +
+    '</div>';
+}
+function virarAdminLocal(){
+  if (dbMode !== 'local') return;
+  perfil = Object.assign({}, perfil, { papel: "admin-local" });
+  perfilLocalSalvar(perfil);
+  $("painelTitulo").textContent = "Painel administrativo";
+  montarSidebar();
+  abaAtual = "resumo";
+  renderAba();
+}
+
+// ---------- inicialização ----------
+carregarSessao();
+if (sessao && sessao.user){
+  obterUsuario().then(function(u){
+    if (!u){ limparSessao(); return; }
+    carregarPerfil(u).then(function(){
+      $("authBox").classList.add("hidden");
+      $("userPanel").classList.remove("hidden");
+      var nome = (perfil && perfil.nome) || (u.user_metadata && u.user_metadata.nome) || u.email;
+      $("userWelcome").innerHTML = "Olá, <b>"+esc(nome)+"</b>! Você está logada(o).";
+      $("userInfo").innerHTML = "E-mail: <b>"+esc(u.email)+"</b><br>Perfil: <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>";
+      $("btnAbrirPainel").textContent = ehAdmin() ? "Abrir painel administrativo" : "Abrir minha área";
+    });
+  });
+}
+</script>
+</body>
+</html>
