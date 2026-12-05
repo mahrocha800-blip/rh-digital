@@ -44,6 +44,8 @@ nav a:hover{background:rgba(255,255,255,.12);color:#fff}
 .btn.small{padding:8px 14px;font-size:14px}
 .btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
+.divisor{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:16px 0 4px}
+.divisor:before,.divisor:after{content:"";flex:1;height:1px;background:var(--line)}
 .badge{display:inline-block;background:var(--gold-soft);color:var(--amber);border:1px solid #e8d98a;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
 .badge.green{background:#e3f5ec;color:var(--green);border-color:#bfe6d2}
 .badge.grey{background:#eef1f4;color:var(--muted);border-color:var(--line)}
@@ -252,6 +254,7 @@ footer a{color:var(--gold2)}
         <button class="btn ghost" style="width:100%" onclick="escolherPlano('premium','Premium')">Quero o Premium</button>
       </div>
     </div>
+    <div id="planoMsg"></div>
     <p class="small muted" style="margin-top:16px">Os preços são configuráveis e podem ser ajustados pela administradora. A cobrança real (Pix e cartão) será ativada em fase posterior, somente com autorização.</p>
   </div>
 </section>
@@ -272,6 +275,20 @@ footer a{color:var(--gold2)}
         <label>E-mail</label><input type="email" id="loginEmail" required placeholder="voce@empresa.com">
         <label>Senha</label><input type="password" id="loginSenha" required minlength="6" placeholder="Sua senha">
         <button class="btn navy" style="width:100%;margin-top:16px" type="submit">Entrar</button>
+        <p class="small" style="margin-top:10px;text-align:center"><a href="#" onclick="mostrarRecuperacao();return false">Esqueci minha senha</a></p>
+        <div class="divisor">ou</div>
+        <button class="btn ghost" style="width:100%" type="button" onclick="entrarComGoogle()">Entrar com o Google</button>
+        <p class="small muted" style="text-align:center;margin-top:8px">Use sua conta Google para entrar — sem precisar de outra senha.</p>
+      </form>
+      <form id="formRecuperar" class="hidden" onsubmit="return recuperarSenha(event)">
+        <label>E-mail da sua conta</label><input type="email" id="recEmail" required placeholder="voce@empresa.com">
+        <button class="btn navy" style="width:100%;margin-top:16px" type="submit">Enviar link de recuperação</button>
+        <p class="small" style="margin-top:10px;text-align:center"><a href="#" onclick="mostrarAuth('entrar');return false">← Voltar ao login</a></p>
+      </form>
+      <form id="formNovaSenha" class="hidden" onsubmit="return definirNovaSenha(event)">
+        <label>Nova senha (mínimo 6 caracteres)</label><input type="password" id="novaSenha" required minlength="6" placeholder="Digite a nova senha">
+        <label>Confirmar nova senha</label><input type="password" id="novaSenha2" required minlength="6" placeholder="Digite novamente">
+        <button class="btn navy" style="width:100%;margin-top:16px" type="submit">Salvar nova senha</button>
       </form>
       <form id="formCriar" class="hidden" onsubmit="return criarConta(event)">
         <label>Nome completo</label><input type="text" id="cadNome" required placeholder="Seu nome">
@@ -299,6 +316,16 @@ footer a{color:var(--gold2)}
         <h3>Meus dados</h3>
         <p class="muted" id="userInfo"></p>
         <p class="small muted">Plano atual: <b id="userPlano">Gratuito (sem assinatura)</b> — a assinatura é ativada pela administradora após a contratação.</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Solicitar ou trocar de plano</h3>
+        <p class="muted">O pedido vai direto para a administradora, com os seus dados já preenchidos — sem cobrança automática nesta fase.</p>
+        <div id="planoLogadoMsg"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn ghost small" onclick="solicitarPlanoLogado('basico','Básico')">Solicitar Básico — R$ 49,90/mês</button>
+          <button class="btn small" onclick="solicitarPlanoLogado('pro','Pro')">Solicitar Pro — R$ 99,90/mês</button>
+          <button class="btn ghost small" onclick="solicitarPlanoLogado('premium','Premium')">Solicitar Premium — R$ 199,90/mês</button>
+        </div>
       </div>
     </div>
   </div>
@@ -374,6 +401,77 @@ var sessao = null;      // sessão Supabase Auth {access_token, refresh_token, u
 var perfil = null;      // {user_id, email, nome, papel, empresa_id}
 var dbMode = 'supabase';// 'supabase' | 'local'
 var planoEscolhido = null;
+var perfilErroMsg = ""; // último erro ao salvar o perfil — sempre visível ao usuário, nunca silencioso
+
+// ---------- planos: nomes e valores ----------
+var PLANOS_INFO = {
+  basico:  { nome: "Básico",  valor: 49.9 },
+  pro:     { nome: "Pro",     valor: 99.9 },
+  premium: { nome: "Premium", valor: 199.9 }
+};
+
+// ---------- pedido de plano: nunca se perde ----------
+// O pedido é salvo no navegador ANTES de qualquer cadastro/login e
+// enviado ao banco na hora (insert anônimo permitido em rh_solicitacoes).
+// Se o envio falhar (ex.: sem internet ou banco fora), o pedido fica
+// pendente no navegador e é reenviado no próximo login (aposLogin).
+function pedidoPlanoPendenteLer(){ try{ return JSON.parse(localStorage.getItem("rh_plano_pendente") || "null"); }catch(e){ return null; } }
+function pedidoPlanoPendenteSalvar(p){ try{ localStorage.setItem("rh_plano_pendente", JSON.stringify(p)); }catch(e){} }
+function pedidoPlanoPendenteLimpar(){ try{ localStorage.removeItem("rh_plano_pendente"); }catch(e){} }
+
+async function registrarSolicitacaoPlano(planoKey, origem){
+  var info = PLANOS_INFO[planoKey];
+  if (!info) return { ok:false, erro:"Plano inválido." };
+  var email = (sessao && sessao.user && sessao.user.email) || (perfil && perfil.email) || "";
+  if (!email && $("cadEmail")) email = $("cadEmail").value.trim();
+  var pend = pedidoPlanoPendenteLer();
+  if (pend && pend.plano === planoKey && pend.email === email && pend.enviado) return { ok:true, duplicado:true };
+  var base = {
+    empresa_id: (perfil && perfil.empresa_id) || null,
+    servico: "Assinatura — plano " + info.nome,
+    descricao: "Solicitação de assinatura do plano " + info.nome + " (" + brl(info.valor) + "/mês). Origem: " + (origem || "site") + ".",
+    prazo: "",
+    solicitante_email: email
+  };
+  pedidoPlanoPendenteSalvar({ plano: planoKey, email: email, empresa_id: base.empresa_id, data: new Date().toISOString(), enviado:false });
+  // Tenta salvar com status "pendente"; se o banco ainda não aceitar esse
+  // status (correção das regras do banco ainda não aplicada), usa "nova"
+  // para o pedido não se perder — a administradora vê o pedido de qualquer forma.
+  var tentativas = [ "pendente", "nova" ];
+  for (var i = 0; i < tentativas.length; i++){
+    try{
+      var obj = Object.assign({}, base, { status: tentativas[i] });
+      var salvo = await dbInsert("rh_solicitacoes", obj);
+      pedidoPlanoPendenteSalvar({ plano: planoKey, email: email, empresa_id: base.empresa_id, data: new Date().toISOString(), enviado:true, id: salvo && salvo.id, status: tentativas[i] });
+      return { ok:true, id: salvo && salvo.id, status: tentativas[i] };
+    }catch(e){
+      var m = (e && e.message) || String(e);
+      if (i === 0 && /check|constraint|violates|status/i.test(m)) continue;
+      return { ok:false, erro:m, pendente:true };
+    }
+  }
+  return { ok:false, erro:"Não foi possível registrar o pedido.", pendente:true };
+}
+
+async function sincronizarPedidoPlanoPendente(){
+  var pend = pedidoPlanoPendenteLer();
+  if (!pend) return;
+  if (pend.enviado){ pedidoPlanoPendenteLimpar(); return; }
+  var r = await registrarSolicitacaoPlano(pend.plano, "sincronização após login");
+  if (r && r.ok) pedidoPlanoPendenteLimpar();
+}
+
+function solicitarPlanoLogado(planoKey, nome){
+  registrarSolicitacaoPlano(planoKey, "área do cliente (usuário logado)").then(function(r){
+    var m = $("planoLogadoMsg");
+    if (!m) return;
+    if (r && r.ok){
+      m.innerHTML = '<div class="alert green">Pedido do plano <b>'+esc(nome)+'</b> registrado! A administradora vai entrar em contato para ativar sua assinatura. Acompanhe em <b>Minhas solicitações</b> no seu painel.</div>';
+    } else {
+      m.innerHTML = '<div class="alert amber">Seu pedido do plano <b>'+esc(nome)+'</b> foi salvo neste navegador e será enviado quando você entrar novamente.'+((r && r.erro) ? ' Detalhe: '+esc(r.erro) : '')+'</div>';
+    }
+  });
+}
 
 // ---------- utilidades ----------
 function $(id){ return document.getElementById(id); }
@@ -500,19 +598,35 @@ function perfilLocalSalvar(p){ try{ localStorage.setItem("rh_local_perfil", JSON
 
 async function carregarPerfil(usuario){
   perfil = null;
+  perfilErroMsg = "";
   if (dbMode === 'local'){ perfil = perfilLocalLer(); return perfil; }
-  var lista = await dbList("rh_perfis", { user_id: usuario.id });
-  if (lista.length){ perfil = lista[0]; return perfil; }
-  // primeiro acesso: cria perfil cliente
-  try{
-    perfil = await dbInsert("rh_perfis", {
-      user_id: usuario.id,
-      email: usuario.email,
-      nome: (usuario.user_metadata && usuario.user_metadata.nome) || "",
-      papel: "cliente",
-      empresa_id: null
-    });
-  }catch(e){ console.warn("perfil", e); perfil = { user_id: usuario.id, email: usuario.email, nome:"", papel:"cliente", empresa_id:null }; }
+  var nome = (usuario.user_metadata && (usuario.user_metadata.nome || usuario.user_metadata.full_name)) || "";
+  // Tenta até 3 vezes: lê o perfil; se não existir, cria e confirma a
+  // leitura. Sem o perfil salvo o usuário não é reconhecido pelo painel —
+  // por isso o erro NUNCA é silencioso: fica em perfilErroMsg, vai para o
+  // console como erro e aparece na tela em aposLogin().
+  for (var tentativa = 1; tentativa <= 3; tentativa++){
+    try{
+      var lista = await dbList("rh_perfis", { user_id: usuario.id });
+      if (lista.length){ perfil = lista[0]; return perfil; }
+      var criado = await dbInsert("rh_perfis", {
+        user_id: usuario.id,
+        email: usuario.email,
+        nome: nome,
+        papel: "cliente",
+        empresa_id: null
+      });
+      var conf = await dbList("rh_perfis", { user_id: usuario.id });
+      if (conf.length){ perfil = conf[0]; return perfil; }
+      perfil = criado;
+      return perfil;
+    }catch(e){
+      perfilErroMsg = (e && e.message) || String(e);
+      console.error("carregarPerfil: tentativa " + tentativa + " falhou:", perfilErroMsg);
+      if (tentativa < 3) await new Promise(function(res){ setTimeout(res, 500 * tentativa); });
+    }
+  }
+  perfil = { user_id: usuario.id, email: usuario.email, nome: nome, papel: "cliente", empresa_id: null, _naoSalvo: true };
   return perfil;
 }
 function ehAdmin(){ return perfil && (perfil.papel === "admin" || perfil.papel === "admin-local"); }
@@ -523,9 +637,43 @@ function mostrarAuth(qual){
   $("tabCriar").classList.toggle("active", qual==="criar");
   $("formEntrar").classList.toggle("hidden", qual!=="entrar");
   $("formCriar").classList.toggle("hidden", qual!=="criar");
+  $("formRecuperar").classList.add("hidden");
+  $("formNovaSenha").classList.add("hidden");
+}
+function mostrarRecuperacao(){
+  $("formEntrar").classList.add("hidden");
+  $("formCriar").classList.add("hidden");
+  $("formNovaSenha").classList.add("hidden");
+  $("formRecuperar").classList.remove("hidden");
+  msg("authMsg", "");
+}
+function mostrarFormularioNovaSenha(){
+  $("authBox").classList.remove("hidden");
+  $("userPanel").classList.add("hidden");
+  $("formEntrar").classList.add("hidden");
+  $("formCriar").classList.add("hidden");
+  $("formRecuperar").classList.add("hidden");
+  $("formNovaSenha").classList.remove("hidden");
+  msg("authMsg", "Defina sua nova senha abaixo.", "navy");
+  document.getElementById("cliente").scrollIntoView({ behavior:"smooth" });
 }
 function escolherPlano(plano, nome){
   planoEscolhido = plano;
+  // Usuário já logado: registra o pedido direto, com os dados dele —
+  // sem mostrar o formulário de cadastro (que fica escondido para logados).
+  if (sessao && sessao.user){
+    registrarSolicitacaoPlano(plano, "seção de planos (usuário logado)").then(function(r){
+      var m = $("planoMsg");
+      if (!m) return;
+      if (r && r.ok){
+        m.innerHTML = '<div class="alert green">Pedido do plano <b>'+esc(nome)+'</b> registrado! A administradora vai entrar em contato para ativar sua assinatura. Acompanhe em <b>Minhas solicitações</b> no seu painel.</div>';
+      } else {
+        m.innerHTML = '<div class="alert amber">Seu pedido do plano <b>'+esc(nome)+'</b> foi salvo neste navegador e será enviado quando você entrar novamente.'+((r && r.erro) ? ' Detalhe: '+esc(r.erro) : '')+'</div>';
+      }
+    });
+    document.getElementById("planos").scrollIntoView({ behavior:"smooth" });
+    return;
+  }
   var box = $("planoEscolhidoBox");
   box.classList.remove("hidden");
   box.innerHTML = "Plano escolhido: <b>"+esc(nome)+"</b>. Crie sua conta abaixo — <b>sem cobrança nesta fase</b>. A assinatura será ativada após contato e confirmação.";
@@ -536,6 +684,11 @@ async function criarConta(ev){
   ev.preventDefault();
   var nome = $("cadNome").value.trim(), email = $("cadEmail").value.trim(), senha = $("cadSenha").value, tipo = $("cadTipo").value;
   msg("authMsg", "Criando sua conta…", "navy");
+  // O pedido do plano é registrado ANTES do cadastro: com a confirmação
+  // de e-mail ligada, o cadastro termina antes do login — e o pedido se
+  // perderia se ficasse para depois (foi o erro encontrado na auditoria).
+  var pedido = null;
+  if (planoEscolhido) pedido = await registrarSolicitacaoPlano(planoEscolhido, "cadastro");
   try{
     var r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
       method:"POST", headers: sbHeaders(),
@@ -545,11 +698,11 @@ async function criarConta(ev){
     if (!r.ok) throw new Error(j.msg || j.message || ("HTTP "+r.status));
     if (j.access_token){ salvarSessao(j); }
     else if (j.user && j.user.confirmation_sent_at){
-      msg("authMsg", "Conta criada! Enviamos um <b>e-mail de confirmação</b> para <b>"+esc(email)+"</b>. Abra o e-mail e confirme para depois entrar.", "green");
+      var avisoPlano = planoEscolhido
+        ? "<br>Seu pedido do plano <b>"+esc(PLANOS_INFO[planoEscolhido].nome)+"</b> já foi registrado" + ((pedido && pedido.ok) ? "" : " neste navegador e será enviado no seu primeiro acesso") + " — a administradora vai entrar em contato."
+        : "";
+      msg("authMsg", "Conta criada! Enviamos um <b>e-mail de confirmação</b> para <b>"+esc(email)+"</b>. Abra o e-mail e confirme para depois entrar." + avisoPlano, "green");
       return false;
-    }
-    if (planoEscolhido){
-      try{ await dbInsert("rh_solicitacoes", { empresa_id: null, servico: "Assinatura — plano " + planoEscolhido, descricao: "Solicitação de assinatura do plano " + planoEscolhido + " feita no cadastro.", prazo: "", status: "nova", solicitante_email: email }); }catch(e){}
     }
     await aposLogin();
     msg("authMsg", "Conta criada com sucesso! Bem-vinda(o) à RH DIGITAL.", "green");
@@ -576,14 +729,84 @@ async function entrar(ev){
   }
   return false;
 }
+
+// ---------- entrar com o Google (OAuth do Supabase) ----------
+// ATENÇÃO: o provedor Google precisa estar habilitado no Supabase
+// (Authentication → Providers → Google, com Client ID e Secret do
+// Google Cloud). Sem isso o Supabase devolve "Unsupported provider".
+function entrarComGoogle(){
+  var url = SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(window.location.origin);
+  window.location.href = url;
+}
+
+// ---------- recuperação de senha (link seguro por e-mail) ----------
+async function recuperarSenha(ev){
+  ev.preventDefault();
+  var email = $("recEmail").value.trim();
+  msg("authMsg", "Enviando…", "navy");
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/recover", {
+      method:"POST", headers: sbHeaders(),
+      body: JSON.stringify({ email: email, redirect_to: window.location.origin })
+    });
+    if (!r.ok){ var j = null; try{ j = await r.json(); }catch(e){} throw new Error((j && (j.msg || j.message)) || ("HTTP "+r.status)); }
+    msg("authMsg", "Se o e-mail <b>"+esc(email)+"</b> estiver cadastrado, enviamos um link de recuperação. Abra o e-mail e siga o link para definir uma nova senha.", "green");
+  }catch(e){
+    msg("authMsg", "Não foi possível enviar o link: " + esc(e.message || e), "red");
+  }
+  return false;
+}
+async function definirNovaSenha(ev){
+  ev.preventDefault();
+  var s1 = $("novaSenha").value, s2 = $("novaSenha2").value;
+  if (s1 !== s2){ msg("authMsg", "As senhas não conferem. Digite a mesma senha nos dois campos.", "red"); return false; }
+  if (s1.length < 6){ msg("authMsg", "A senha precisa ter no mínimo 6 caracteres.", "red"); return false; }
+  msg("authMsg", "Salvando nova senha…", "navy");
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      method:"PUT", headers: sbHeaders(),
+      body: JSON.stringify({ password: s1 })
+    });
+    var j = null; try{ j = await r.json(); }catch(e){}
+    if (!r.ok) throw new Error((j && (j.msg || j.message)) || ("HTTP "+r.status));
+    msg("authMsg", "Senha alterada com sucesso! Entre agora com sua nova senha.", "green");
+    mostrarAuth("entrar");
+  }catch(e){
+    msg("authMsg", "Não foi possível alterar a senha: " + esc(e.message || e) + " Peça um novo link em “Esqueci minha senha”.", "red");
+  }
+  return false;
+}
+
+// ---------- retorno de links do Supabase (confirmação, Google, recuperação) ----------
+// Os links de e-mail e o Google devolvem a sessão na #hash da URL.
+// Sem ler a hash, o usuário voltava ao site sem estar logado — e o perfil
+// dele nunca era criado (foi o que aconteceu com a Mah na Fase 1).
+function processarRetornoAuth(){
+  if (!window.location.hash) return null;
+  var p = {};
+  window.location.hash.substring(1).split("&").forEach(function(kv){
+    var i = kv.indexOf("=");
+    if (i > 0) p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+  });
+  if (!p.access_token) return null;
+  salvarSessao({ access_token: p.access_token, refresh_token: p.refresh_token || "", token_type: p.token_type || "bearer", expires_in: parseInt(p.expires_in || "3600", 10), user: null });
+  try{ history.replaceState(null, "", window.location.pathname + window.location.search); }catch(e){}
+  return p.type || "oauth";
+}
 async function aposLogin(){
   var u = await obterUsuario();
   if (!u){ msg("authMsg", "Login feito, mas não consegui ler seus dados. Tente novamente.", "red"); return; }
   await carregarPerfil(u);
+  // Reenvia pedido de plano que ficou pendente (ex.: cadastro com
+  // confirmação de e-mail, quando o pedido ainda não tinha ido ao banco).
+  try{ await sincronizarPedidoPlanoPendente(); }catch(e){ console.warn("sincronizar pedido de plano", e); }
   $("authBox").classList.add("hidden");
   $("userPanel").classList.remove("hidden");
   var nome = (perfil && perfil.nome) || (u.user_metadata && u.user_metadata.nome) || u.email;
-  $("userWelcome").innerHTML = "Olá, <b>"+esc(nome)+"</b>! Você está logada(o) como <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>." + (ehAdmin() ? " Você tem acesso ao painel administrativo." : "");
+  var avisoPerfil = (perfil && perfil._naoSalvo)
+    ? "<br><span style='color:#7c1d18'>⚠️ Não consegui salvar seu perfil no banco ("+esc(perfilErroMsg || "erro desconhecido")+"). Saia e entre novamente; se continuar, fale com a administradora.</span>"
+    : "";
+  $("userWelcome").innerHTML = "Olá, <b>"+esc(nome)+"</b>! Você está logada(o) como <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>." + (ehAdmin() ? " Você tem acesso ao painel administrativo." : "") + avisoPerfil;
   $("userInfo").innerHTML = "E-mail: <b>"+esc(u.email)+"</b><br>Perfil: <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>" + (perfil && perfil.empresa_id ? "<br>Empresa vinculada: <b>"+esc(perfil.empresa_id)+"</b>" : "");
   $("userPlano").textContent = (perfil && perfil.plano) ? perfil.plano : "Gratuito (sem assinatura)";
   $("btnAbrirPainel").textContent = ehAdmin() ? "Abrir painel administrativo" : "Abrir minha área";
@@ -664,8 +887,8 @@ var ENTIDADES = {
     campos:[["assunto","Assunto","text",1],["empresa_id","Empresa (ID)","text",0],["descricao","Descrição","textarea",0],["responsavel","Responsável","text",0],["status","Status","select:aberto|Aberto,em_andamento|Em andamento,concluido|Concluído",0]],
     colunas:[["assunto","Assunto"],["responsavel","Responsável"],["status","Status"]] },
   solicitacoes: { titulo:"Solicitações", tabela:"rh_solicitacoes",
-    campos:[["servico","Serviço","select:"+SERVICOS.map(function(s){return s+"|"+s;}).join(","),1],["empresa_id","Empresa (ID)","text",0],["descricao","Descrição","textarea",1],["prazo","Prazo desejado","date",0],["status","Status","select:nova|Nova,em_andamento|Em andamento,concluida|Concluída,cancelada|Cancelada",0]],
-    colunas:[["servico","Serviço"],["status","Status"],["prazo","Prazo"]] }
+    campos:[["servico","Serviço","select:"+SERVICOS.map(function(s){return s+"|"+s;}).join(","),1],["empresa_id","Empresa (ID)","text",0],["descricao","Descrição","textarea",1],["prazo","Prazo desejado","date",0],["status","Status","select:pendente|Pendente,aprovado|Aprovado,recusado|Recusado,nova|Nova,em_andamento|Em andamento,concluida|Concluída,cancelada|Cancelada",0]],
+    colunas:[["servico","Serviço"],["solicitante_email","E-mail"],["status","Status"],["prazo","Prazo"]] }
 };
 
 function campoHTML(c, valor){
@@ -698,6 +921,12 @@ async function salvarEntidade(ev, ent){
   try{
     if (id) await dbUpdate(ENTIDADES[ent].tabela, id, obj);
     else {
+      // Usuário comum: o registro nasce vinculado à empresa dele, sem
+      // precisar digitar o ID — e sem poder escolher outra empresa.
+      if (!ehAdmin() && perfil && perfil.empresa_id && !obj.empresa_id){
+        var temEmpresa = ENTIDADES[ent].campos.some(function(c){ return c[0]==="empresa_id"; });
+        if (temEmpresa) obj.empresa_id = perfil.empresa_id;
+      }
       if (ent==="solicitacoes" && perfil && perfil.empresa_id && !obj.empresa_id) obj.empresa_id = perfil.empresa_id;
       if (ent==="solicitacoes") obj.solicitante_email = (sessao && sessao.user && sessao.user.email) || (perfil && perfil.email) || "";
       await dbInsert(ENTIDADES[ent].tabela, obj);
@@ -771,6 +1000,26 @@ async function renderResumo(){
   var solicitacoes = await dbList("rh_solicitacoes");
   var assinaturas = await dbList("rh_assinaturas");
   var pag = await dbList("rh_pagamentos");
+  // Cliente comum só vê os números da própria empresa (defesa em
+  // profundidade: o RLS do banco também filtra, mas o resumo não pode
+  // depender só do frontend).
+  if (!ehAdmin() && perfil && perfil.empresa_id){
+    var eid = perfil.empresa_id;
+    empresas = empresas.filter(function(x){ return String(x.id) === String(eid); });
+    vagas = vagas.filter(function(x){ return String(x.empresa_id||"") === String(eid); });
+    solicitacoes = solicitacoes.filter(function(x){ return String(x.empresa_id||"") === String(eid) || (x.solicitante_email && perfil.email && String(x.solicitante_email).toLowerCase() === String(perfil.email).toLowerCase()); });
+    assinaturas = assinaturas.filter(function(x){ return String(x.empresa_id||"") === String(eid); });
+    pag = pag.filter(function(x){ return String(x.empresa_id||"") === String(eid); });
+    var minhasVagas = vagas.map(function(v){ return String(v.id); });
+    candidatos = candidatos.filter(function(x){ return minhasVagas.indexOf(String(x.vaga_id||"")) >= 0; });
+  } else if (!ehAdmin()){
+    // Sem empresa vinculada (ex.: candidato): só as próprias solicitações
+    // e as vagas abertas (públicas); nenhum total de outras empresas.
+    var meuEmail = (perfil && perfil.email) || "";
+    solicitacoes = solicitacoes.filter(function(x){ return meuEmail && String(x.solicitante_email||"").toLowerCase() === String(meuEmail).toLowerCase(); });
+    empresas = []; assinaturas = []; pag = []; candidatos = [];
+    vagas = vagas.filter(function(v){ return v.status==="aberta"; });
+  }
   var abertas = vagas.filter(function(v){ return v.status==="aberta"; }).length;
   var pagas = pag.filter(function(p){ return p.status==="pago"; }).reduce(function(a,p){ return a+(Number(p.valor)||0); }, 0);
   var pendentes = pag.filter(function(p){ return p.status!=="pago"; }).reduce(function(a,p){ return a+(Number(p.valor)||0); }, 0);
@@ -862,19 +1111,18 @@ function virarAdminLocal(){
 
 // ---------- inicialização ----------
 carregarSessao();
-if (sessao && sessao.user){
-  obterUsuario().then(function(u){
-    if (!u){ limparSessao(); return; }
-    carregarPerfil(u).then(function(){
-      $("authBox").classList.add("hidden");
-      $("userPanel").classList.remove("hidden");
-      var nome = (perfil && perfil.nome) || (u.user_metadata && u.user_metadata.nome) || u.email;
-      $("userWelcome").innerHTML = "Olá, <b>"+esc(nome)+"</b>! Você está logada(o).";
-      $("userInfo").innerHTML = "E-mail: <b>"+esc(u.email)+"</b><br>Perfil: <b>"+esc(perfil ? perfil.papel : "cliente")+"</b>";
-      $("btnAbrirPainel").textContent = ehAdmin() ? "Abrir painel administrativo" : "Abrir minha área";
+(function inicializar(){
+  var tipoRetorno = processarRetornoAuth();
+  if (tipoRetorno === "recovery"){ mostrarFormularioNovaSenha(); return; }
+  if (sessao && sessao.access_token){
+    obterUsuario().then(function(u){
+      if (!u){ limparSessao(); return; }
+      sessao.user = u;
+      salvarSessao(sessao);
+      aposLogin();
     });
-  });
-}
+  }
+})();
 </script>
 </body>
 </html>
