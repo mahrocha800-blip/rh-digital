@@ -430,9 +430,9 @@ async function registrarSolicitacaoPlano(planoKey, origem){
     empresa_id: (perfil && perfil.empresa_id) || null,
     servico: "Assinatura — plano " + info.nome,
     descricao: "Solicitação de assinatura do plano " + info.nome + " (" + brl(info.valor) + "/mês). Origem: " + (origem || "site") + ".",
-    prazo: "",
     solicitante_email: email
   };
+  // Não enviar prazo vazio: o banco rejeita "" em coluna de data.
   pedidoPlanoPendenteSalvar({ plano: planoKey, email: email, empresa_id: base.empresa_id, data: new Date().toISOString(), enviado:false });
   // Tenta salvar com status "pendente"; se o banco ainda não aceitar esse
   // status (correção das regras do banco ainda não aplicada), usa "nova"
@@ -441,7 +441,11 @@ async function registrarSolicitacaoPlano(planoKey, origem){
   for (var i = 0; i < tentativas.length; i++){
     try{
       var obj = Object.assign({}, base, { status: tentativas[i] });
-      var salvo = await dbInsert("rh_solicitacoes", obj);
+      // Sem login, o insert precisa ser sem retorno: o anon não tem
+      // SELECT na tabela e o PostgREST rejeita return=representation.
+      var salvo = (sessao && sessao.access_token)
+        ? await dbInsert("rh_solicitacoes", obj)
+        : await dbInsertSemRetorno("rh_solicitacoes", obj);
       pedidoPlanoPendenteSalvar({ plano: planoKey, email: email, empresa_id: base.empresa_id, data: new Date().toISOString(), enviado:true, id: salvo && salvo.id, status: tentativas[i] });
       return { ok:true, id: salvo && salvo.id, status: tentativas[i] };
     }catch(e){
@@ -567,6 +571,27 @@ async function dbInsert(tabela, obj){
     throw new Error((j && j.message) || ("HTTP "+r.status));
   }
   return (Array.isArray(j) && j[0]) ? j[0] : obj;
+}
+// Insert sem pedir a linha de volta (Prefer: return=minimal).
+// Necessário para inserts anônimos (ex.: pedido de plano sem login):
+// o anon não tem política de SELECT na tabela, e o PostgREST rejeita
+// o insert com return=representation com 401 quando não consegue
+// devolver a linha — mesmo o insert sendo permitido.
+async function dbInsertSemRetorno(tabela, obj){
+  obj.criado_em = obj.criado_em || new Date().toISOString();
+  if (dbMode === 'local'){
+    obj.id = (crypto.randomUUID ? crypto.randomUUID() : ("id_"+Date.now()+Math.random()));
+    var rows = localLer(tabela); rows.unshift(obj); localSalvar(tabela, rows); return obj;
+  }
+  var r = await fetch(SUPABASE_URL + "/rest/v1/" + tabela, {
+    method:"POST", headers: sbHeaders({ "Prefer": "return=minimal" }), body: JSON.stringify(obj)
+  });
+  if (!r.ok){
+    var j = null; try{ j = await r.json(); }catch(e){}
+    if (/42P01|PGRST205|Could not find the table/i.test(JSON.stringify(j))){ ativarModoLocal("tabela "+tabela+" não encontrada"); return dbInsertSemRetorno(tabela, obj); }
+    throw new Error((j && j.message) || ("HTTP "+r.status));
+  }
+  return obj;
 }
 async function dbUpdate(tabela, id, patch){
   if (dbMode === 'local'){
